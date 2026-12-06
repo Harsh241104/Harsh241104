@@ -19,6 +19,15 @@
 ## 🤖 Incoming Transmission
 
 ```text
+
+<div align="center">
+
+<img src="./assets/harsh-bot.png" width="260" alt="Harsh 3D bot">
+
+### [🔄 Open & rotate the 3D bot](./assets/harsh-bot.stl)
+
+</div>
+
 ┌─────────────────────────────────────────────────────────────┐
 │  █ H.A.R.S.H. BUILD UNIT                                  │
 ├─────────────────────────────────────────────────────────────┤
