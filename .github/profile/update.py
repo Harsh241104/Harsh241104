@@ -9,7 +9,7 @@ import re
 from textwrap import shorten
 from urllib.request import Request, urlopen
 
-from sky import render
+from sky import guide, planet, render
 from stack import AREAS, CONTRIBUTIONS, technologies
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,8 +21,7 @@ END = "<!-- projects:end -->"
 PICKS = {
     "Rabu-companion": (
         "Rabu",
-        "Fird, the little tutor in the banner, asks questions to help you find a bug. "
-        "[Try a lesson](https://meet-fird.vercel.app/#demo)",
+        "Find a bug with a little help from Fird. [Try a lesson](https://meet-fird.vercel.app/#demo)",
     ),
     "Satpura-Life-Line-Web-Game": (
         "Satpura Lifeline",
@@ -31,15 +30,15 @@ PICKS = {
     ),
     "JeevSeva": (
         "JeevSeva",
-        "My final-year project connects people reporting injured animals with local rescue volunteers.",
+        "Report an injured animal and coordinate a rescue with local volunteers.",
     ),
     "resume-jd-agent-capstone": (
         "Interview prep",
-        "Compare a résumé with a job description and get five practice questions based on the gaps.",
+        "Turn gaps between a résumé and a job description into five practice questions.",
     ),
     "Hand-gesture-control": (
         "Gesture mouse",
-        "Use a webcam to move the pointer, click and drag with hand gestures.",
+        "Move the pointer, click and drag with a webcam and hand gestures.",
     ),
     "git-to-linkden-automation": (
         "Release drafts",
@@ -47,11 +46,11 @@ PICKS = {
     ),
     "Virtual-Companion-Rabu": (
         "Virtual Rabu",
-        "My first desktop tutor experiments with a 3D avatar, voice greetings and reminders.",
+        "Meet Fird’s predecessor, a 3D desktop companion with voice greetings and reminders.",
     ),
     "voice-enabled-chess": (
         "Just Chess",
-        "Call out a move and see what the browser heard before the computer replies.",
+        "Say “move knight to F3” and watch the board respond.",
     ),
 }
 
@@ -110,7 +109,7 @@ def stack_section(repos):
         used.update(tools)
         contributions.append(f"| [{title}](https://github.com/{OWNER}/{name}) | {' · '.join(tools)} |")
 
-    lines = ["| Area | Technologies I use |", "| :--- | :--- |"]
+    lines = ["| Inventory | Technologies I use |", "| :--- | :--- |"]
     for icon, area, choices in AREAS:
         tools = [tool for tool in choices if tool in used]
         if icon == "code":
@@ -129,29 +128,50 @@ def stack_section(repos):
     return "\n".join(lines)
 
 
+def achievements(repos):
+    counts = Counter(r["language"] or "Unclassified" for r in repos)
+    languages = len(counts.keys() - {"Unclassified"})
+    tools = {tool for repo in repos for tool in technologies(repo)}
+    goals = [
+        (5, len(repos), "Explorer", "Publish five original projects"),
+        (3, languages, "Polyglot", "Use three primary languages across projects"),
+        (2, len(tools & {"OpenCV", "Web Speech API"}), "Hands free", "Build with vision and voice"),
+        (10, len(repos), "Constellation", "Publish ten original projects"),
+    ]
+    unlocked = sum(value >= target for target, value, _, _ in goals)
+    lines = ["<details>", f"<summary>Achievements · {unlocked} of {len(goals)} unlocked</summary>", ""]
+    for target, value, name, goal in goals:
+        mark = "★" if value >= target else "☆"
+        lines.append(f"- {mark} **{name}** · {goal} ({min(value, target)}/{target})")
+    totals = " · ".join(f"{plain(lang)} × {n}" for lang, n in counts.most_common())
+    return "\n".join([*lines, "", f"**Primary languages by project** · {totals}", "", "</details>"])
+
+
 def section(repos):
-    latest = repos[0]
-    heading = PICKS.get(latest["name"], (latest["name"],))[0]
+    heading = PICKS.get(repos[0]["name"], (repos[0]["name"],))[0]
     lines = [
         stack_section(repos),
         "",
-        "## Recent projects",
+        "## Project map",
         "",
-        f"The sky above tracks **{len(repos)} public {'projects' if len(repos) != 1 else 'project'}**, "
-        f"one bright star per project. The gold star belongs to **{plain(heading)}**, the most recently updated.",
+        f"The gold marker points to **{plain(heading)}**, my most recently updated project. "
+        "Follow the planets from left to right in the banner, or pick one below.",
         "",
-        "| Project | What it does |",
+        "| Planet | Quest |",
         "| :--- | :--- |",
     ]
-    for repo in repos[:5]:
+    for i, repo in enumerate(repos):
+        if i == 8:
+            lines += ["", "<details>", "<summary>Explore the outer planets</summary>", "",
+                      "| Planet | Quest |", "| :--- | :--- |"]
         name = repo["name"]
         fallback = repo["description"] or repo["language"] or "View source"
         label, copy = PICKS.get(name, (name, plain(fallback)))
-        lines.append(f"| [{plain(label)}](https://github.com/{OWNER}/{name}) | {copy} |")
-
-    counts = Counter(r["language"] or "Unclassified" for r in repos)
-    summary = " · ".join(f"{plain(lang)} × {n}" for lang, n in counts.most_common())
-    lines += ["", f"**Primary languages by project** · {summary}"]
+        icon = f'<img src="./assets/planets/{repo["id"]}.svg" width="40" align="middle" alt="">'
+        lines.append(f"| [{icon} **{plain(label)}**](https://github.com/{OWNER}/{name}) | {copy} |")
+    if len(repos) > 8:
+        lines += ["", "</details>"]
+    lines += ["", achievements(repos)]
     return "\n".join(lines)
 
 
@@ -162,13 +182,25 @@ def refresh(readme, repos):
     return f"{before}{START}\n\n{section(repos)}\n\n{END}{after}"
 
 
+def draw(assets, repos):
+    ids = [r["id"] for r in repos]
+    if not all(type(repo_id) is int and repo_id > 0 for repo_id in ids):
+        raise ValueError("Invalid repository ID")
+    folder = assets / "planets"
+    folder.mkdir(exist_ok=True, parents=True)
+    (assets / "universe.svg").write_bytes(render(ids))
+    (assets / "fird.svg").write_bytes(guide())
+    for repo_id in ids:
+        (folder / f"{repo_id}.svg").write_bytes(planet(repo_id))
+    for old in folder.glob("*.svg"):
+        if old.stem.isdecimal() and int(old.stem) not in ids:
+            old.unlink()
+
+
 if __name__ == "__main__":
     repos = projects()
     path = ROOT / "README.md"
     updated = refresh(path.read_text(encoding="utf-8"), repos)
-    image = render([r["id"] for r in repos])
-    banner = ROOT / "assets" / "satpura.png"
-    banner.parent.mkdir(exist_ok=True)
-    banner.write_bytes(image)
+    draw(ROOT / "assets", repos)
     path.write_text(updated, encoding="utf-8", newline="\n")
     print(f"Rendered {len(repos)} projects. Latest push in {repos[0]['name']}.")

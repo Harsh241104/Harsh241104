@@ -1,8 +1,11 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+import xml.etree.ElementTree as ET
 
-from sky import render
+from sky import globe, render
 from stack import STACKS, technologies
-from update import END, OWNER, PICKS, ROOT, START, projects, refresh, section
+from update import END, OWNER, PICKS, ROOT, START, achievements, draw, projects, refresh, section
 
 
 def repo(number, **changes):
@@ -29,8 +32,10 @@ class ProfileTests(unittest.TestCase):
         rows = projects(pages.get)
         self.assertEqual(len(rows), 101)
         self.assertEqual(rows[0], newest)
-        stacks, recent = section(rows).split("## Recent projects")
-        self.assertEqual(recent.count("](https://github.com/"), 5)
+        stacks, recent = section(rows).split("## Project map")
+        inner, outer = recent.split("Explore the outer planets")
+        self.assertEqual(inner.count("assets/planets/"), 8)
+        self.assertEqual(outer.count("assets/planets/"), 93)
         self.assertEqual(stacks.count("](https://github.com/Harsh241104/project-"), 101)
         self.assertIn("Python × 101", section(rows))
 
@@ -52,9 +57,11 @@ class ProfileTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         result = refresh(readme, [repo(1)])
         self.assertLess(result.index("## About me"), result.index("## Tech stack"))
-        self.assertLess(result.index("## Tech stack"), result.index("## Recent projects"))
+        self.assertLess(result.index("## Tech stack"), result.index("## Project map"))
         self.assertEqual(readme.split(START)[0], result.split(START)[0])
-        self.assertIn("| Project | What it does |\n| :--- | :--- |", result)
+        self.assertIn("| Planet | Quest |\n| :--- | :--- |", result)
+        self.assertEqual(readme.split(END)[1], result.split(END)[1])
+        self.assertIn("## Fird's quest", result)
         self.assertNotIn("Last push", result)
         self.assertNotIn("05 Oct 2026", result)
 
@@ -79,11 +86,38 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("stale data", updated)
         self.assertEqual(updated, refresh(updated, [repo(1)]))
 
-    def test_banner_tracks_latest_project(self):
-        image = render([12, 17, 33])
-        self.assertTrue(image.startswith(b"\x89PNG"))
-        self.assertEqual(image, render([12, 33, 17]))
-        self.assertNotEqual(image, render([17, 12, 33]))
+    def test_banner_tracks_project_order(self):
+        image = render([12, 17, 33]).decode()
+        ET.fromstring(image)
+        self.assertIn("prefers-reduced-motion", image)
+        self.assertLess(image.index(globe(12)), image.index(globe(17)))
+        self.assertEqual(render(range(1, 9)), render(range(1, 12)))
+        self.assertNotEqual(image, render([17, 12, 33]).decode())
+
+    def test_assets_are_repeatable_and_only_stale_planets_removed(self):
+        with TemporaryDirectory() as path:
+            base = Path(path)
+            def snapshot():
+                return {p.name: p.read_bytes() for p in base.rglob("*.svg")}
+            draw(base, [repo(1), repo(2)])
+            first = snapshot()
+            for svg in first.values():
+                ET.fromstring(svg)
+            draw(base, [repo(1), repo(2)])
+            self.assertEqual(first, snapshot())
+            (base / "planets" / "custom.svg").touch()
+            draw(base, [repo(2)])
+            self.assertEqual(set(snapshot()), {"2.svg", "custom.svg", "universe.svg", "fird.svg"})
+            with self.assertRaises(ValueError):
+                draw(base, [repo("../test")])
+
+    def test_achievements_follow_public_project_data(self):
+        entries = [repo(i, language=None) for i in range(1, 11)]
+        self.assertIn("0 of 4 unlocked", achievements(entries[:4]))
+        self.assertIn("2 of 4 unlocked", achievements(entries))
+        entries += [repo(11, name="voice-enabled-chess", language="JavaScript"),
+                    repo(12, name="Hand-gesture-control"), repo(13, language="HTML")]
+        self.assertIn("4 of 4 unlocked", achievements(entries))
 
 
 if __name__ == "__main__":
