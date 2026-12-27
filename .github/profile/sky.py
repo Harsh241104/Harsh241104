@@ -1,9 +1,29 @@
-"""Draw Fird and the repository planets as standalone, motion-aware SVGs."""
+"""A pixel panorama of Fird above the Satpura road. Each project gets a star."""
 
 import math
 import random
-from collections import defaultdict
-from pathlib import Path
+import struct
+import zlib
+
+W, H = 480, 144
+
+
+def mix(a, b, fraction):
+    channels = zip(bytes.fromhex(a), bytes.fromhex(b))
+    return bytes(round(x + (y - x) * fraction) for x, y in channels).hex()
+
+
+def png(rows, scale=3):
+    """Encode the small RGB grid with nearest-neighbor scaling."""
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data)))
+
+    header = struct.pack(">IIBBBBB", W * scale, H * scale, 8, 2, 0, 0, 0)
+    lines = [(b"\0" + bytes.fromhex("".join(c * scale for c in row))) * scale
+             for row in rows]
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(b"".join(lines), 9)) + chunk(b"IEND", b""))
 
 
 # Hand-lettered glyphs, one bit per pixel.
@@ -42,224 +62,140 @@ FIRD = """
      dmmaaaaaaaaaaaaaammd
      dmmaaddaaaaaaaddaaad
      dmmaaaaaaaaaaaaaaamd
-     dmmadddaaaaaaadddamd
-     dmmadwdaaaaaaadwdamd
-     dmmaAddaaaaaaaAddamd
-     dmmaaaaaaaaaaaaaaamd
-      dmpppaaadaadaaappmd
-      dmaaaaaaaddaaaaaamd
-      dbmaaaaaaaaaaaaambd
-      dbmaaawwwwwwaaambdmd
-      dbmawwwwwwwwwambdmmmd
+ ddd dmmadddaaaaaaadddamd
+dwwwddmmadwdaaaaaaadwdamd
+dwwwwdmmaAddaaaaaaaAddamd
+dlwwldmmaaaaaaaaaaaaaaamd
+ dlllgdmpppaaadaadaaappmd
+  dgggdmaaaaaaaddaaaaaamd
+   dmmdbmaaaaaaaaaaaaambd
+    dmdbmaaawwwwwwaaambdmd
+     ddbmawwwwwwwwwambdmmmd
       dbmwwwwwwwwwwlmbdmgsgd
       ddbllwwwwwwllmbddgwwld
        ddbmlllllllmbd  dwwld
         ddbbmmmmmbbd    ddd
          dddddddddd
-        dwwwwwwwwwwld
-        dlwwbbbbbwllld
-        dlllbgggblllld
-        ddddbbbbdddddd
-       dbbbbd   dbbbbd
-      dwwwwld   dwwwwld
-      dllllld   dllllld
-       ddddd     ddddd
-""".strip("\n")
-GLOVE = """
-  dddd
- dwwwwd
-dwwwwwd d
-dwwwwwdwd
-dlwwwwwld
- dllwlld
-  dggggd
-  dyyysd
-   dllwwd
-    dllwwdd
-     dllwwwd
-       dddd
+        dbbbbd dbbbbd
+        dwwwld dwwwld
+        dlllld dlllld
+         dddd   dddd
 """.strip("\n")
 PALETTE = dict(d="10162f", b="16435a", t="216179", m="26ae9c", a="67ebc4",
                A="28506a", p="ff8784", g="ec952f", y="ffcf49", s="c87337",
                w="fff5db", l="b6cfce")
 
 
-# Five tones from night side to sunlit rim. Each original world keeps its color.
-WORLDS = [
-    "183555 106b77 2abca4 84f7ca e7ffcc",
-    "3a2656 9e456a ef746c ffb381 ffe9a3",
-    "322659 643aa5 9a71eb d6a6ff ffdaff",
-    "182763 2955b6 388ef4 6ad7ff d8fffb",
-    "482557 904589 e666b1 ffafcb fff0ca",
-    "4b2a43 b9582a ef932e ffda68 fff4be",
-    "23305c 5068ab 849fe0 c0deff f1ffff",
-    "18334b 246c64 80b849 c4eb60 fffdb6",
-]
-HOME = {1476984172: 0, 1513242274: 1, 1507453921: 2, 1501501331: 3,
-        1482725174: 4, 1497664069: 5, 1422255405: 6, 1407599691: 7}
-
-
-def svg(title, w, h, content, scale=3):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
-            f'width="{w*scale}" height="{h*scale}">\n<title>{title}</title>\n'
-            f'{content}\n</svg>\n').encode()
-
-
-def pixels(grid):
-    """Batch adjacent sprite pixels into short horizontal runs of each color."""
-    paths = defaultdict(list)
-    for (x, y), color in sorted(grid.items()):
-        if grid.get((x-1, y)) == color:
-            continue
-        length = 1
-        while grid.get((x+length, y)) == color:
-            length += 1
-        paths[color].append(f"M{x} {y}h{length}v1h-{length}z")
-    return "\n".join(f'<path fill="#{color}" d="{"".join(path)}"/>' for color, path in paths.items())
-
-
-def letters(text, glyphs, x, y, size, color):
-    grid = {}
-    cursor = 0
-    for letter in text:
-        rows = glyphs[letter]
-        width = max(rows).bit_length() or 3
-        for j, bits in enumerate(rows):
-            for i in range(width):
-                if bits & (1 << (width - i - 1)):
-                    grid[cursor+i, j] = color
-        cursor += width + (1 if size == 3 else 2)
-    return f'<g transform="translate({x} {y}) scale({size})">{pixels(grid)}</g>'
-
-
-def globe(repo_id):
-    rng = random.Random(repo_id)
-    style = HOME.get(repo_id, repo_id % len(WORLDS))
-    tones = WORLDS[style].split()
-    radius = [9, 8, 8, 9, 7, 9, 8, 8][style]
-    grid = {}
-    ringed = style in (2, 4, 7)
-    slope = rng.choice([-.38, .32, -.23])
-    for y in range(-radius, radius+1):
-        for x in range(-radius, radius+1):
-            depth = radius**2 - x*x - y*y
-            if depth < 0:
-                continue
-            z = math.sqrt(depth)
-            band = round(y - slope*x + z*.4)
-            noise = math.sin(.6*x+repo_id) + math.cos(y*.9) + math.sin(z*2)
-            if style in (0, 1, 3, 6):
-                texture = int(noise > .6) - int(noise < -.9)
-            else:
-                texture = int(band % 7 in (0, 1)) - int(band % 7 == 3)
-            light = int((z - x*.85 - y*.8) / radius * 2.2)
-            tone = min(4, max(0, light + texture))
-            if depth < radius*2 and x+y < -2:
-                tone = 4
-            grid[x, y] = tones[tone]
-    if ringed:
-        for x in range(-14, 15):
-            offset = 4 * math.sqrt(1 - (x/14)**2)
-            grid.setdefault((x, round(slope*x-offset)), tones[2])
-            y = round(slope*x+offset)
-            grid[x, y] = tones[4]
-            grid[x, y+1] = tones[2]
-    return pixels(grid)
-
-
-def planet(repo_id):
-    return svg("Project planet", 32, 24,
-               f'<g transform="translate(16 12)" shape-rendering="crispEdges">{globe(repo_id)}</g>')
-
-
-MOTION = """
-<style>
-@media (prefers-reduced-motion: no-preference) {
-  .float { animation: hover 5s ease-in-out infinite }
-  .wave { transform-origin: 7px 28px; animation: hello 6s ease-in-out infinite }
-  .eyes { transform-origin: 15px 19px; animation: blink 5s infinite }
-  .glint { animation: pulse 3.8s ease-in-out infinite alternate }
-  .comet { animation: shoot 10s linear infinite }
-  .marker { animation: point 2.4s ease-in-out infinite }
-}
-@keyframes hover { 50% { transform: translateY(-2px) } }
-@keyframes hello {
-  0%, 10%, 38%, 100% { transform: rotate(0deg) }
-  16%, 28% { transform: rotate(22deg) }
-  22%, 34% { transform: rotate(-14deg) }
-}
-@keyframes blink { 0%, 60%, 64%, 100% { transform: scaleY(1) } 62% { transform: scaleY(.1) } }
-@keyframes pulse { to { opacity: .25 } }
-@keyframes shoot {
-  0%, 62% { opacity: 0; transform: translate(0,0) }
-  64% { opacity: 1 }
-  73%, 100% { opacity: 0; transform: translate(-86px,34px) }
-}
-@keyframes point { 50% { transform: translateY(-2px) } }
-</style>"""
-
-
-def astronaut():
-    parts = defaultdict(dict)
-    for y, row in enumerate(FIRD.splitlines()):
-        for x, key in enumerate(row):
-            if key == " ":
-                continue
-            part = "body"
-            if 17 <= y <= 19 and (9 <= x <= 11 or 19 <= x <= 21):
-                part = "eyes"
-                parts["body"][x, y] = PALETTE["a"]
-            parts[part][x, y] = PALETTE[key]
-    for y, row in enumerate(GLOVE.splitlines()):
-        for x, key in enumerate(row):
-            if key != " ":
-                parts["wave"][x-4, y+18] = PALETTE[key]
-    return f"""<g class="float">
-<circle cx="15" cy="14" r="16.2" fill="#142b53" stroke="#8decff" stroke-width=".7"/>
-<path d="M1 12h-2v7h3m27-7h2v7h-3" fill="#fda35b" stroke="#202249"/>
-<g shape-rendering="crispEdges">
-{pixels(parts["body"])}
-<g class="eyes">{pixels(parts["eyes"])}</g>
-</g>
-<path d="M1 10Q4 1 12 0M23 2l2 1" stroke="#fff8ec" fill="none" stroke-width="1.2"/>
-<path d="M27 6Q32 15 26 22" fill="none" stroke="#77b7e7" stroke-width="1.5"/>
-<path d="M6 26Q15 33 24 26L23 30Q16 35 7 30Z" fill="#dffff9" stroke="#365885"/>
-<path d="M12 30h6v3h-6z" fill="#ef8d47"/><path d="M13 30h4v2h-4z" fill="#ffc85c"/>
-<g class="wave" shape-rendering="crispEdges">{pixels(parts["wave"])}</g>
-</g>"""
-
-
-def stars():
-    rng = random.Random(241104)
-    groups = defaultdict(list)
-    for _ in range(430):
-        x, y = rng.randrange(480), rng.randrange(150)
-        if 20 < x < 276 and 19 < y < 81:
-            continue
-        color = rng.choice(["514883", "345485", "7776b0", "bbcaef"])
-        groups[color].append(f"M{x} {y}h1v1h-1z")
-    paths = [f'<path fill="#{c}" d="{"".join(d)}"/>' for c, d in groups.items()]
-    for i, (x, y) in enumerate([(16, 47), (134, 19), (186, 30), (258, 17),
-                                (284, 69), (277, 125), (318, 24), (374, 12),
-                                (410, 110), (461, 101), (43, 132), (212, 136)]):
-        delay = -i * .5
-        color = ["afffff", "ffe7bd", "ab99ff"][i % 3]
-        paths.append(f'<path class="glint" style="animation-delay:{delay}s" fill="#{color}" '
-                     f'd="M{x} {y}h2v2h2v1h-2v2h-2v-2h-2v-1h2z"/>')
-    return "\n".join(paths)
-
-
 def render(project_ids):
-    scene = Path(__file__).with_name("orbit.svg").read_text(encoding="utf-8")
-    art = [MOTION, scene.replace("<!-- stars -->", stars()),
-           '<g shape-rendering="crispEdges">',
-           letters("BHILAI / INDIA", SMALL, 45, 26, 1, "87efdd"),
-           letters("Harsh Pathak", TITLE, 27, 48, 3, "784a86"),
-           letters("Harsh Pathak", TITLE, 27, 45, 3, "fff2d8")]
-    for index, repo_id in enumerate(project_ids[:8]):
-        x = 39 + 32*index
-        y = round(100 + 11*math.sin(math.pi*index/7))
-        art.append(f'<g transform="translate({x} {y})">{globe(repo_id)}</g>')
-    art += ['</g>', '<g transform="translate(304 42) scale(2.1)">',
-            astronaut(), '</g>']
-    return svg("Harsh Pathak | Fird and the project planets", 480, 150, "\n".join(art))
+    rng = random.Random(241104)
+    pixels = []
+    for y in range(H):
+        level = min(y / 103, 1)
+        base = mix("101632", "635196", level)
+        sunset = mix("412f72", "ff9279", level)
+        pixels.append([mix(base, sunset, level * math.exp(-((x - 334) / 134)**2))
+                       for x in range(W)])
+
+    def box(x, y, w, h, color):
+        left, right = max(0, x), min(W, x + w)
+        if left < right:
+            for j in range(max(0, y), min(H, y + h)):
+                pixels[j][left:right] = [color] * (right - left)
+
+    def label(text, alphabet, x, y, scale, color):
+        for letter in text:
+            rows = alphabet[letter]
+            width = max(rows).bit_length() or 3
+            for j, bits in enumerate(rows):
+                for i in range(width):
+                    if bits & (1 << (width - i - 1)):
+                        box(x + i*scale, y + j*scale, scale, scale, color)
+            x += (width + (1 if scale == 3 else 2)) * scale
+
+    # Last light above the valley.
+    for dy in range(-25, 26):
+        half = int(math.sqrt(25**2 - dy**2))
+        if dy < 6 or dy % 5:
+            box(334 - half, 70 + dy, 2*half + 1, 1, mix("fff6bc", "ff9870", (dy+25)/50))
+    for x, y, length in [(282, 64, 36), (308, 73, 29), (348, 61, 46),
+                         (265, 82, 30), (362, 40, 31), (292, 77, 36)]:
+        for i in range(9):
+            box(x+rng.randrange(length), y-rng.randrange(4), rng.randrange(3, 18),
+                1, "ffad86" if y > 55 else "a66b91")
+    for x, y in [(286, 48), (294, 52), (301, 44)]:
+        box(x, y, 2, 1, "302854")
+        box(x+2, y+1, 1, 1, "302854")
+        box(x+3, y, 2, 1, "302854")
+
+    def pine(x, y, height, color):
+        box(x, y-height, 1, height, color)
+        for i in range(2, height-2):
+            r = int((i % max(3, height//5) + i*0.68) * 0.28)
+            box(x-r, y-height+i, 2*r+1, 1, color)
+
+    def ridge(points, color, trees=0):
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            for x in range(x0, x1):
+                y = round(y0 + (y1-y0)*(x-x0)/(x1-x0) + math.sin(x/3) + rng.uniform(-1, 1))
+                box(x, y, 1, H, color)
+                if trees and rng.random() < 0.33:
+                    pine(x, y+2, rng.randint(4, trees), color)
+
+    ridge([(0,90), (100,112), (185,103), (232,89), (248,94), (276,74),
+           (296,86), (311,81), (336,94), (372,68), (389,76), (410,58), (480,72)], "864e83")
+    ridge([(0,98), (140,115), (220,104), (269,90), (294,99), (320,91),
+           (339,98), (390,74), (480,81)], "543e77", 6)
+    ridge([(0,104), (80,121), (150,116), (204,121), (255,103), (277,99),
+           (328,110), (380,95), (480,70)], "302d60", 9)
+    for _ in range(46):
+        box(rng.randrange(218, 375), rng.randrange(104, 115), rng.randint(1, 3), 1, "ffae75")
+    ridge([(0,115), (94,134), (165,123), (226,127), (286,110), (313,115),
+           (370,109), (480,83)], "1e224b", 8)
+    for y in range(109, H):
+        t = (y-109)/35
+        x = round(337 - 61*t + (4+16*t)*math.sin(t*10))
+        r = int(1 + 19*t*t)
+        box(x-r, y, 2*r+1, 1, "f59580")
+        box(x-r+1, y, 2*r-1, 1, "584377")
+        if y % 5 < 3:
+            box(x, y, 1, 1, "ffd186")
+    for x, h in [(6, 59), (19, 37), (42, 27), (61, 24), (185, 29), (204, 17),
+                 (221, 35), (241, 25), (367, 46), (384, 27), (450, 65), (474, 94)]:
+        pine(x, 140, h, "101932")
+    ridge([(0,124), (80,141), (138,135), (218,129), (264,144), (300,152),
+           (356,130), (397,122), (480,119)], "0c132b", 7)
+    for _ in range(160):
+        x, y = rng.randrange(W), rng.randrange(123, H)
+        if pixels[y][x] == "0c132b":
+            box(x, y, rng.randrange(1, 5), 1, rng.choice(["24405b", "1b2949", "386078"]))
+    box(390, 126, 31, 2, "27506a")
+    for j, row in enumerate(FIRD.splitlines()):
+        for i, key in enumerate(row):
+            if key != " ":
+                box(376 + 2*i, 57 + 2*j, 2, 2, PALETTE[key])
+
+    label("Harsh Pathak", TITLE, 27, 48, 3, "191634")
+    label("Harsh Pathak", TITLE, 27, 45, 3, "fff3d9")
+    label("BHILAI / INDIA", SMALL, 29, 85, 1, "8df8d2")
+
+    # Keep each star in place across pushes. The most recent one turns gold.
+    stars = []
+    for repo_id in sorted(project_ids):
+        seed = random.Random(repo_id)
+        for _ in range(100):
+            x, y = seed.randrange(14, W-13), seed.randrange(8, 35)
+            if all((x-u)**2+(y-v)**2 > 20**2 for u, v in stars):
+                break
+        stars.append((x, y))
+        latest = repo_id == project_ids[0]
+        r, color = (4, "ffc04f") if latest else (2, "89f9e4")
+        box(x-r, y, 2*r+1, 1, color)
+        box(x, y-r, 1, 2*r+1, color)
+        if latest:
+            box(x-1, y-1, 3, 3, "fff2ae")
+        box(x, y, 1, 1, "ffffff")
+    for _ in range(130):
+        x, y = rng.randrange(W), rng.randrange(40)
+        if all((x-u)**2+(y-v)**2 > 60 for u, v in stars):
+            box(x, y, 1, 1, rng.choice(["9d86bb", "5a5892", "676399"]))
+    return png(pixels)
