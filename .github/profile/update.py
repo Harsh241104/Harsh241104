@@ -1,7 +1,6 @@
 """Refresh the profile from GitHub's public repository list with Python 3.11+."""
 
 from collections import Counter
-from datetime import date
 import html
 import json
 import os
@@ -11,6 +10,7 @@ from textwrap import shorten
 from urllib.request import Request, urlopen
 
 from sky import render
+from stack import AREAS, CONTRIBUTIONS, technologies
 
 ROOT = Path(__file__).resolve().parents[2]
 OWNER = "Harsh241104"
@@ -93,22 +93,61 @@ def plain(value):
     return re.sub(r"([\\|\[\]()*_`~])", r"\\\1", html.escape(value, quote=False))
 
 
+def stack_section(repos):
+    """Show the main tools first, with a drill-down for every project."""
+    used = set()
+    rows = []
+    for repo in repos:
+        name = repo["name"]
+        title = PICKS.get(name, (name,))[0]
+        tools = technologies(repo)
+        used.update(tools)
+        stack = " · ".join(map(plain, tools)) or "See repository"
+        rows.append(f"| [{plain(title)}](https://github.com/{OWNER}/{name}) | {stack} |")
+
+    contributions = []
+    for name, (title, tools) in CONTRIBUTIONS.items():
+        used.update(tools)
+        contributions.append(f"| [{title}](https://github.com/{OWNER}/{name}) | {' · '.join(tools)} |")
+
+    lines = ["| Area | Technologies I use |", "| :--- | :--- |"]
+    for icon, area, choices in AREAS:
+        tools = [tool for tool in choices if tool in used]
+        if icon == "code":
+            known = {tool for _, _, group in AREAS for tool in group}
+            languages = {repo["language"] for repo in repos if repo["language"]}
+            tools += sorted(languages - known)
+        if tools:
+            tile = f'<img src="./assets/stack/{icon}.svg" width="24" align="middle" alt="">'
+            lines.append(f"| {tile} **{area}** | {' · '.join(map(plain, tools))} |")
+    lines += [
+        "", "<details>", "<summary>See the stack for each project</summary>", "",
+        "| My projects | Technologies |", "| :--- | :--- |", *sorted(rows, key=str.lower), "",
+        "| Projects I contributed to | Technologies |", "| :--- | :--- |", *contributions,
+        "", "</details>",
+    ]
+    return "\n".join(lines)
+
+
 def section(repos):
     latest = repos[0]
     heading = PICKS.get(latest["name"], (latest["name"],))[0]
     lines = [
+        stack_section(repos),
+        "",
+        "## Recent projects",
+        "",
         f"The sky above tracks **{len(repos)} public {'projects' if len(repos) != 1 else 'project'}**, "
         f"one bright star per project. The gold star belongs to **{plain(heading)}**, the most recently updated.",
         "",
-        "| Project | What it does | Last push (UTC) |",
-        "| :--- | :--- | :--- |",
+        "| Project | What it does |",
+        "| :--- | :--- |",
     ]
     for repo in repos[:5]:
         name = repo["name"]
         fallback = repo["description"] or repo["language"] or "View source"
         label, copy = PICKS.get(name, (name, plain(fallback)))
-        pushed = date.fromisoformat(repo["pushed_at"][:10]).strftime("%d %b %Y")
-        lines.append(f"| [{plain(label)}](https://github.com/{OWNER}/{name}) | {copy} | {pushed} |")
+        lines.append(f"| [{plain(label)}](https://github.com/{OWNER}/{name}) | {copy} |")
 
     counts = Counter(r["language"] or "Unclassified" for r in repos)
     summary = " · ".join(f"{plain(lang)} × {n}" for lang, n in counts.most_common())

@@ -1,7 +1,8 @@
 import unittest
 
 from sky import render
-from update import END, OWNER, START, projects, refresh, section
+from stack import STACKS, technologies
+from update import END, OWNER, PICKS, ROOT, START, projects, refresh, section
 
 
 def repo(number, **changes):
@@ -28,8 +29,34 @@ class ProfileTests(unittest.TestCase):
         rows = projects(pages.get)
         self.assertEqual(len(rows), 101)
         self.assertEqual(rows[0], newest)
-        self.assertEqual(section(rows).count("](https://github.com/"), 5)
+        stacks, recent = section(rows).split("## Recent projects")
+        self.assertEqual(recent.count("](https://github.com/"), 5)
+        self.assertEqual(stacks.count("](https://github.com/Harsh241104/project-"), 101)
         self.assertIn("Python × 101", section(rows))
+
+    def test_all_curated_projects_have_a_stack(self):
+        self.assertEqual(set(PICKS), set(STACKS))
+        rows = [repo(i, name=name, language=None) for i, name in enumerate(PICKS)]
+        output = section(rows)
+        for name, tools in STACKS.items():
+            self.assertIn(f"/{name}) | " + " · ".join(tools), output)
+        self.assertIn("Projects I contributed to", output)
+        self.assertEqual(output.count("assets/stack/"), 7)
+
+    def test_new_projects_use_language_and_recognized_topics(self):
+        entry = repo(12, language="Rust", topics=["react", "nodejs", "anything-else"])
+        self.assertEqual(technologies(entry), ["Rust", "React", "Node.js"])
+        self.assertIn("Rust · React · Node.js", section([entry]))
+
+    def test_profile_keeps_bio_and_hides_push_dates(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        result = refresh(readme, [repo(1)])
+        self.assertLess(result.index("## About me"), result.index("## Tech stack"))
+        self.assertLess(result.index("## Tech stack"), result.index("## Recent projects"))
+        self.assertEqual(readme.split(START)[0], result.split(START)[0])
+        self.assertIn("| Project | What it does |\n| :--- | :--- |", result)
+        self.assertNotIn("Last push", result)
+        self.assertNotIn("05 Oct 2026", result)
 
     def test_bad_input_does_not_replace_the_profile(self):
         for response in ([], {"message": "rate limit"}):
