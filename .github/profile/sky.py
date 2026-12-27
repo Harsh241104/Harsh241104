@@ -229,11 +229,6 @@ def astronaut():
 </g>"""
 
 
-def guide():
-    return svg("Fird waving in a space helmet", 42, 48,
-               MOTION + f'<g transform="translate(9 6)">{astronaut()}</g>')
-
-
 def stars():
     rng = random.Random(241104)
     groups = defaultdict(list)

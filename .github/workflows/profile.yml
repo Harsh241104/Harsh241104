@@ -26,7 +26,7 @@ jobs:
         run: python3 -B .github/profile/update.py
       - name: Check generated profile
         run: |
-          git add -- README.md assets/universe.svg assets/fird.svg assets/planets
+          git add -- README.md assets/universe.svg assets/planets
           git diff --cached --check
       - name: Publish changes only on main
         if: github.ref == 'refs/heads/main'

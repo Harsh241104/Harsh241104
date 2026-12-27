@@ -1,27 +1,88 @@
-[![Harsh Pathak, Bhilai, India. Fird waves from orbit above Harsh’s project planets. Open the project map.](./assets/universe.svg)](#project-map)
+[![Harsh Pathak, full-stack developer in Bhilai, India. Fird from Rabu waves hello. Ask Fird a question.](./assets/studio.svg)](#ask-fird)
 
 <p align="center">
-  <a href="#about-me">Meet Harsh</a> &nbsp; · &nbsp;
-  <a href="#tech-stack">Tech inventory</a> &nbsp; · &nbsp;
-  <a href="#project-map">Project map</a> &nbsp; · &nbsp;
-  <a href="#firds-quest">Fird’s quest</a>
+  <a href="#ask-fird">Ask Fird</a> &nbsp; · &nbsp;
+  <a href="#tech-stack">Tech stack</a> &nbsp; · &nbsp;
+  <a href="#projects">Projects</a> &nbsp; · &nbsp;
+  <a href="https://www.linkedin.com/in/harsh-pathak-30067a253/">LinkedIn</a> &nbsp; · &nbsp;
+  <a href="mailto:hpathak2004@gmail.com">Email</a>
 </p>
 
 ## About me
 
-I’m **Harsh Pathak**, a computer science engineer from **Bhilai, India**. I’ve interned at **Sabudh Foundation** and built full-stack apps for everything from animal rescue to interview practice.
+I’m **Harsh Pathak**, a computer science engineer from **Bhilai, India**. I’ve interned at **Sabudh Foundation** and built full-stack apps for animal rescue, study and interview practice.
 
 **How much can I do without a keyboard or mouse?** That question got me [playing chess by voice](https://github.com/Harsh241104/voice-enabled-chess#voice-command-guide) and [using a webcam to turn a pinch into a click](https://github.com/Harsh241104/Hand-gesture-control#gestures).
 
-I’m exploring **AI agents and robotics**. In **Blender**, I like finding out how much personality I can give a character before it says a word. That’s Fird waving at you up there.
+I’m exploring **AI agents and robotics**. I also use **Blender** to see how much personality I can give a character before it says a word. That’s Fird up there, the little tutor I made for [Rabu](https://github.com/Harsh241104/Rabu-companion).
 
 I’m interested in entrepreneurship, too. If you’re turning an idea into a first prototype, I’d love to hear about it.
 
-[LinkedIn](https://www.linkedin.com/in/harsh-pathak-30067a253/) · [Email me](mailto:hpathak2004@gmail.com) · [All repositories](https://github.com/Harsh241104?tab=repositories)
+## Ask Fird
 
-## Tech stack
+<details>
+<summary><strong>How did you get inside a GitHub README?</strong></summary>
+
+<img align="left" width="104" src="./assets/rabu/Point.webp" alt="Fird pointing with a pencil">
+
+My cover animation uses **114 frames from the Rabu desktop app**. Harsh put them on four sheets, like the pages of a flipbook. The cover shows one frame at a time, twelve times a second.
+
+[See my original poses](https://github.com/Harsh241104/Rabu-companion/tree/427cd359ad580b8d7cea1d83c3cc24caf954db53/src/rabu/desktop/golden) · [Read the animation code](./.github/profile/cover.py)
+
+<br clear="all">
+</details>
+
+<details>
+<summary><strong>Can you give me a debugging challenge?</strong></summary>
+
+<img align="left" width="104" src="./assets/rabu/Thinking.webp" alt="Fird thinking">
+
+I’m programming a little robot. It should stop **before** it reaches the edge of the desk. The last safe square is 5. If it starts on square 3, where does it finish?
+
+<br clear="all">
+
+```python
+square = 3
+while square <= 5:
+    square += 1
+```
+
+<details>
+<summary>Square 5</summary>
+
+Trace the loop once more. When the robot is on square 5, is <code>5 &lt;= 5</code> still true?
+
+</details>
+
+<details>
+<summary>Square 6</summary>
+
+<img align="left" width="96" src="./assets/rabu/Success.webp" alt="Fird celebrating">
+
+**You caught the extra step!** Change the condition to <code>square &lt; 5</code> and the robot stops safely on square 5.
+
+[Try another lesson with me](https://meet-fird.vercel.app/#demo)
+
+<br clear="all">
+</details>
+
+</details>
 
 <!-- projects:start -->
+
+<details>
+<summary><strong>What has Harsh been working on lately?</strong></summary>
+
+<img align="left" width="100" src="./assets/rabu/Hello.webp" alt="Fird waving">
+
+The latest public update was to [**Rabu**](https://github.com/Harsh241104/Rabu-companion).
+
+Find a bug with a little help from Fird. [Try a lesson](https://meet-fird.vercel.app/#demo)
+
+<br clear="all">
+</details>
+
+## Tech stack
 
 | Inventory | Technologies I use |
 | :--- | :--- |
@@ -55,11 +116,18 @@ I’m interested in entrepreneurship, too. If you’re turning an idea into a fi
 
 </details>
 
-## Project map
+## Projects
 
-The gold marker points to **Rabu**, my most recently updated project. Follow the planets from left to right in the banner, or pick one below.
+<details>
+<summary>After hours · Take Fird into orbit</summary>
 
-| Planet | Quest |
+![Pixel-art Fird floating beside the project planets](./assets/universe.svg)
+
+The planets follow the project list from left to right. The gold marker shows the latest update.
+
+</details>
+
+| Project | What you can do |
 | :--- | :--- |
 | [<img src="./assets/planets/1476984172.svg" width="40" align="middle" alt=""> **Rabu**](https://github.com/Harsh241104/Rabu-companion) | Find a bug with a little help from Fird. [Try a lesson](https://meet-fird.vercel.app/#demo) |
 | [<img src="./assets/planets/1513242274.svg" width="40" align="middle" alt=""> **JeevSeva**](https://github.com/Harsh241104/JeevSeva) | Report an injured animal and coordinate a rescue with local volunteers. |
@@ -84,34 +152,6 @@ The gold marker points to **Rabu**, my most recently updated project. Follow the
 
 <!-- projects:end -->
 
-## Fird's quest
-
-<img src="./assets/fird.svg" width="68" align="left" alt="Fird, a mint-green astronaut, waving hello">
-
-**Hi, I’m Fird.** Harsh built me to help people debug by asking questions. Want to try one?
-
-The launch rule says you need **at least 50 points**. You have exactly 50. Will this code let us fly?
-
-```python
-ready_to_launch = score > 50
-```
-
-<details>
-<summary>Yes, start the engines</summary>
-
-Almost! The rule includes 50, but the code asks for a score strictly greater than 50. What happens if you try the other answer?
-
-</details>
-
-<details>
-<summary>No, check the launch rule</summary>
-
-**★ Launch cleared.** You spotted the missing equals sign. With `score >= 50`, we can fly.
-
-Pick our next stop. [Try another lesson with me](https://meet-fird.vercel.app/#demo) or [drive the Satpura convoy](https://harsh241104.github.io/Satpura-Life-Line-Web-Game/) on desktop.
-
-</details>
-
 ---
 
-[Back to orbit](#about-me) · [How this profile updates](./.github/profile/README.md)
+[Back to Fird](#ask-fird) · [All repositories](https://github.com/Harsh241104?tab=repositories) · [How this profile updates](./.github/profile/README.md)

@@ -9,7 +9,7 @@ import re
 from textwrap import shorten
 from urllib.request import Request, urlopen
 
-from sky import guide, planet, render
+from sky import planet, render
 from stack import AREAS, CONTRIBUTIONS, technologies
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -147,28 +147,53 @@ def achievements(repos):
     return "\n".join([*lines, "", f"**Primary languages by project** · {totals}", "", "</details>"])
 
 
+def project_link(repo, icon=""):
+    name = repo["name"]
+    fallback = repo["description"] or repo["language"] or "View source"
+    label, copy = PICKS.get(name, (name, plain(fallback)))
+    return f"[{icon}**{plain(label)}**](https://github.com/{OWNER}/{name})", copy
+
+
 def section(repos):
-    heading = PICKS.get(repos[0]["name"], (repos[0]["name"],))[0]
+    latest, description = project_link(repos[0])
     lines = [
+        "<details>",
+        "<summary><strong>What has Harsh been working on lately?</strong></summary>",
+        "",
+        '<img align="left" width="100" src="./assets/rabu/Hello.webp" alt="Fird waving">',
+        "",
+        f"The latest public update was to {latest}.",
+        "",
+        description,
+        "",
+        '<br clear="all">',
+        "</details>",
+        "",
+        "## Tech stack",
+        "",
         stack_section(repos),
         "",
-        "## Project map",
+        "## Projects",
         "",
-        f"The gold marker points to **{plain(heading)}**, my most recently updated project. "
-        "Follow the planets from left to right in the banner, or pick one below.",
+        "<details>",
+        "<summary>After hours · Take Fird into orbit</summary>",
         "",
-        "| Planet | Quest |",
+        "![Pixel-art Fird floating beside the project planets](./assets/universe.svg)",
+        "",
+        "The planets follow the project list from left to right. The gold marker shows the latest update.",
+        "",
+        "</details>",
+        "",
+        "| Project | What you can do |",
         "| :--- | :--- |",
     ]
     for i, repo in enumerate(repos):
         if i == 8:
             lines += ["", "<details>", "<summary>Explore the outer planets</summary>", "",
-                      "| Planet | Quest |", "| :--- | :--- |"]
-        name = repo["name"]
-        fallback = repo["description"] or repo["language"] or "View source"
-        label, copy = PICKS.get(name, (name, plain(fallback)))
-        icon = f'<img src="./assets/planets/{repo["id"]}.svg" width="40" align="middle" alt="">'
-        lines.append(f"| [{icon} **{plain(label)}**](https://github.com/{OWNER}/{name}) | {copy} |")
+                      "| Project | What you can do |", "| :--- | :--- |"]
+        icon = f'<img src="./assets/planets/{repo["id"]}.svg" width="40" align="middle" alt=""> '
+        link, copy = project_link(repo, icon)
+        lines.append(f"| {link} | {copy} |")
     if len(repos) > 8:
         lines += ["", "</details>"]
     lines += ["", achievements(repos)]
@@ -189,7 +214,6 @@ def draw(assets, repos):
     folder = assets / "planets"
     folder.mkdir(exist_ok=True, parents=True)
     (assets / "universe.svg").write_bytes(render(ids))
-    (assets / "fird.svg").write_bytes(guide())
     for repo_id in ids:
         (folder / f"{repo_id}.svg").write_bytes(planet(repo_id))
     for old in folder.glob("*.svg"):
