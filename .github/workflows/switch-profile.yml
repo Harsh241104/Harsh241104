@@ -1,0 +1,47 @@
+name: Switch profile
+run-name: "Profile · ${{ inputs.design }} by @${{ github.actor }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      design:
+        description: "Save first, then switch to (TONY is a static draft)"
+        required: true
+        type: choice
+        default: save-only
+        options:
+          - save-only
+          - rabu-studio
+          - fird-universe
+          - satpura
+          - TONY-STARK-INSPIRATI
+          - undo
+      original:
+        description: "Load the original design branch instead of its last save"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile
+
+jobs:
+  switch:
+    if: github.repository == 'Harsh241104/Harsh241104' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Save and switch
+        env:
+          DESIGN: ${{ inputs.design }}
+          ORIGINAL: ${{ inputs.original }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -B .github/switch.py
