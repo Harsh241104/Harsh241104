@@ -1,4 +1,9 @@
-[![Harsh Pathak, full-stack developer in Bhilai, India. Fird from Rabu waves hello. Ask Fird a question.](./assets/studio.svg)](#ask-fird)
+<a href="#ask-fird">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/studio-still.svg">
+    <img src="./assets/studio.svg" width="100%" alt="Harsh Pathak, full-stack developer in Bhilai, India. Fird from Rabu waves hello. Ask Fird a question.">
+  </picture>
+</a>
 
 <p align="center">
   <a href="#ask-fird">Ask Fird</a> &nbsp; · &nbsp;

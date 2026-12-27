@@ -22,7 +22,7 @@ def fetch(path):
     return data
 
 
-def cover(sheets):
+def cover(sheets, *, still=False):
     """Move a 176px viewport between frames at the app's native frame rate."""
     frames, styles, images = [], [], []
     offset = 0
@@ -49,12 +49,16 @@ def cover(sheets):
     sprite = ['<svg x="704" y="18" width="265" height="265" viewBox="0 0 176 176" overflow="hidden">',
               '<g id="frames" transform="translate(-352 -176)">', *images, '</g></svg>']
     scene = (HERE / "sketchbook.svg").read_text(encoding="utf-8")
-    return scene.replace("/* motion */", "\n".join(css)).replace("<!-- sprite -->", "\n".join(sprite))
+    if still:
+        css = []
+        sprite = [*sprite[:2], images[0], sprite[-1]]
+    return scene.replace("    /* motion */", "\n".join(css)).replace("<!-- sprite -->", "\n".join(sprite))
 
 
 if __name__ == "__main__":
     sheets = {name: fetch(f"src/rabu/desktop/golden/{name}-176") for name in CLIPS}
     (ASSETS / "studio.svg").write_text(cover(sheets), encoding="utf-8", newline="\n")
+    (ASSETS / "studio-still.svg").write_text(cover(sheets, still=True), encoding="utf-8", newline="\n")
     destination = ASSETS / "rabu"
     destination.mkdir(exist_ok=True)
     for action in ("Point", "Thinking", "Success", "Hello"):

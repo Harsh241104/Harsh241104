@@ -8,7 +8,7 @@
     }
     .pen { fill:none; stroke:var(--ink); stroke-linecap:round; stroke-linejoin:round }
     .note { font-family:'Courier New',monospace; font-weight:bold; letter-spacing:2px; fill:var(--ink) }
-    @media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
 #noteHello { animation: showHello 9.5s step-end infinite }
 @keyframes showHello { 0.00000% { opacity:1 } 21.05263% { opacity:0 } }
 #noteCurious { animation: showCurious 9.5s step-end infinite }

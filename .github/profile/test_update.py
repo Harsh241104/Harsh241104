@@ -126,6 +126,10 @@ class ProfileTests(unittest.TestCase):
             sheets[name] = b64decode(data.split(",", 1)[1], validate=True)
             self.assertEqual(sheets[name][8:12], b"WEBP")
         self.assertEqual(cover(sheets), svg)
+        still = (ASSETS / "studio-still.svg").read_text(encoding="utf-8")
+        self.assertEqual(cover(sheets, still=True), still)
+        self.assertNotIn("@keyframes", still)
+        self.assertEqual(still.count("data:image/webp"), 1)
 
     def test_animated_replies(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
