@@ -31,14 +31,14 @@ I’m also interested in entrepreneurship. If you’re turning an idea into a fi
 
 | My projects | Technologies |
 | :--- | :--- |
-| [Release drafts](https://github.com/Harsh241104/git-to-linkden-automation) | JavaScript · Node.js · n8n · Docker Compose · Gemini · Telegram Bot API · GitHub webhooks · Cloudflare Tunnel |
 | [Gesture mouse](https://github.com/Harsh241104/Hand-gesture-control) | Python · OpenCV · MediaPipe · PyAutoGUI · Tkinter · pytest · GitHub Actions |
-| [JeevSeva](https://github.com/Harsh241104/JeevSeva) | JavaScript · React · Vite · Tailwind CSS · Framer Motion · Leaflet · Node.js · Express · MongoDB · Mongoose · Socket.IO · JWT |
-| [Rabu](https://github.com/Harsh241104/Rabu-companion) | Python · PySide6 · SQLite · Ollama · Gemini · PyInstaller · Blender · PowerShell · pytest · GitHub Actions |
 | [Interview prep](https://github.com/Harsh241104/resume-jd-agent-capstone) | Python · Streamlit · LangGraph · LangChain · Ollama · Qwen3 · FastMCP · Langfuse · Pydantic · pytest |
+| [JeevSeva](https://github.com/Harsh241104/JeevSeva) | JavaScript · React · Vite · Tailwind CSS · Framer Motion · Leaflet · Node.js · Express · MongoDB · Mongoose · Socket.IO · JWT |
+| [Just Chess](https://github.com/Harsh241104/voice-enabled-chess) | JavaScript · HTML · CSS · Web Speech API · chess.js · Chessboard.js · jQuery |
+| [Rabu](https://github.com/Harsh241104/Rabu-companion) | Python · PySide6 · SQLite · Ollama · Gemini · PyInstaller · Blender · PowerShell · pytest · GitHub Actions |
+| [Release drafts](https://github.com/Harsh241104/git-to-linkden-automation) | JavaScript · Node.js · n8n · Docker Compose · Gemini · Telegram Bot API · GitHub webhooks · Cloudflare Tunnel |
 | [Satpura Lifeline](https://github.com/Harsh241104/Satpura-Life-Line-Web-Game) | JavaScript · HTML · CSS · Three.js · WebGL 2 · Web Audio API · esbuild · Playwright · GitHub Pages |
 | [Virtual Rabu](https://github.com/Harsh241104/Virtual-Companion-Rabu) | Python · PyQt5 · Qt WebEngine · SQLite · pyttsx3 |
-| [Just Chess](https://github.com/Harsh241104/voice-enabled-chess) | JavaScript · HTML · CSS · Web Speech API · chess.js · Chessboard.js · jQuery |
 
 | Projects I contributed to | Technologies |
 | :--- | :--- |
