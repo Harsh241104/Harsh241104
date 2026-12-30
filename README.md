@@ -38,6 +38,7 @@ I’m also interested in entrepreneurship. If you’re turning an idea into a fi
 | [Rabu](https://github.com/Harsh241104/Rabu-companion) | Python · PySide6 · SQLite · Ollama · Gemini · PyInstaller · Blender · PowerShell · pytest · GitHub Actions |
 | [Release drafts](https://github.com/Harsh241104/git-to-linkden-automation) | JavaScript · Node.js · n8n · Docker Compose · Gemini · Telegram Bot API · GitHub webhooks · Cloudflare Tunnel |
 | [Satpura Lifeline](https://github.com/Harsh241104/Satpura-Life-Line-Web-Game) | JavaScript · HTML · CSS · Three.js · WebGL 2 · Web Audio API · esbuild · Playwright · GitHub Pages |
+| [sscc-bhilai](https://github.com/Harsh241104/sscc-bhilai) | HTML |
 | [Virtual Rabu](https://github.com/Harsh241104/Virtual-Companion-Rabu) | Python · PyQt5 · Qt WebEngine · SQLite · pyttsx3 |
 
 | Projects I contributed to | Technologies |
@@ -50,17 +51,17 @@ I’m also interested in entrepreneurship. If you’re turning an idea into a fi
 
 ## Recent projects
 
-The sky above tracks **8 public projects**, one bright star per project. The gold star belongs to **Rabu**, the most recently updated.
+The sky above tracks **9 public projects**, one bright star per project. The gold star belongs to **sscc-bhilai**, the most recently updated.
 
 | Project | What it does |
 | :--- | :--- |
+| [sscc-bhilai](https://github.com/Harsh241104/sscc-bhilai) | Static website draft for SSCC Bhilai |
 | [Rabu](https://github.com/Harsh241104/Rabu-companion) | Fird, the little tutor in the banner, asks questions to help you find a bug. [Try a lesson](https://meet-fird.vercel.app/#demo) |
 | [JeevSeva](https://github.com/Harsh241104/JeevSeva) | My final-year project connects people reporting injured animals with local rescue volunteers. |
 | [Satpura Lifeline](https://github.com/Harsh241104/Satpura-Life-Line-Web-Game) | Drive a convoy through Pench and bring all five crew members home. [Play on desktop](https://harsh241104.github.io/Satpura-Life-Line-Web-Game/) |
 | [Interview prep](https://github.com/Harsh241104/resume-jd-agent-capstone) | Compare a résumé with a job description and get five practice questions based on the gaps. |
-| [Gesture mouse](https://github.com/Harsh241104/Hand-gesture-control) | Use a webcam to move the pointer, click and drag with hand gestures. |
 
-**Primary languages by project** · Python × 4 · JavaScript × 3 · HTML × 1
+**Primary languages by project** · Python × 4 · JavaScript × 3 · HTML × 2
 
 <!-- projects:end -->
 
